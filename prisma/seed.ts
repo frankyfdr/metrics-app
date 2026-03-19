@@ -2,10 +2,17 @@
  * Seed script to populate the database with sample metrics.
  * Usage: npx tsx prisma/seed.ts
  */
+import 'dotenv/config';
 import { PrismaClient } from '../app/generated/prisma/client';
-import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3';
+import { PrismaPg } from '@prisma/adapter-pg';
 
-const adapter = new PrismaBetterSqlite3({ url: 'file:./prisma/dev.db' });
+const connectionString = process.env.DIRECT_URL ?? process.env.DATABASE_URL;
+
+if (!connectionString) {
+  throw new Error('Missing DIRECT_URL or DATABASE_URL environment variable');
+}
+
+const adapter = new PrismaPg({ connectionString });
 const prisma = new PrismaClient({ adapter });
 
 const METRIC_NAMES = ['cpu_usage', 'memory_usage', 'request_count', 'response_time_ms', 'error_rate'];
