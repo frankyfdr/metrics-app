@@ -1,6 +1,6 @@
 # MetricFlow — Real-time Metrics Dashboard
 
-A full-stack application to **post and visualize metrics** with interactive charts, built with Next.js, Prisma, and Recharts.
+A full-stack application to post and visualize metrics with interactive charts, built with Next.js, Prisma, and Recharts.
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-black) ![TypeScript](https://img.shields.io/badge/TypeScript-5-blue) ![Prisma](https://img.shields.io/badge/Prisma-7-2D3748) ![Tailwind](https://img.shields.io/badge/Tailwind-4-38bdf8)
 
@@ -8,36 +8,52 @@ A full-stack application to **post and visualize metrics** with interactive char
 
 ## Features
 
-- **Create metrics** — Post new metrics with a name, value, and optional timestamp
-- **Interactive line chart** — Visualize metrics over time with Recharts
-- **Multi-metric support** — Track multiple metrics simultaneously with color-coded lines
-- **Time range filtering** — Filter data by 1h, 24h, 7d, 30d, or all time
-- **Metric name filtering** — Focus on a specific metric or view all at once
-- **Summary statistics** — See total count, average, min, and max at a glance
-- **Data table** — Browse and delete individual metric entries
-- **Auto-refresh** — Dashboard refreshes every 30 seconds
-- **Dark mode** — Automatic dark/light theme support
-- **Input validation** — Zod-powered server-side validation
-- **Responsive design** — Works on mobile and desktop
+- Create metrics with name, value, and optional timestamp
+- Visualize metrics over time with a multi-series line chart
+- Filter by metric name and time range (1h, 24h, 7d, 30d, all)
+- View summary stats (count, average, min, max)
+- Browse recent entries and delete individual records
+- Auto-refresh dashboard every 30 seconds
+- Dark mode support
+- Server-side validation with Zod
+- Responsive layout for desktop and mobile
 
 ## Tech Stack
 
-| Layer      | Technology                                                       |
-| ---------- | ---------------------------------------------------------------- |
-| Framework  | [Next.js 16](https://nextjs.org/) (App Router)                   |
-| Language   | [TypeScript 5](https://www.typescriptlang.org/)                  |
-| Database   | SQLite (via [Prisma 7](https://www.prisma.io/) + better-sqlite3) |
-| Charts     | [Recharts 3](https://recharts.org/)                              |
-| Styling    | [Tailwind CSS 4](https://tailwindcss.com/)                       |
-| Validation | [Zod 4](https://zod.dev/)                                        |
+| Layer      | Technology                                                                      |
+| ---------- | ------------------------------------------------------------------------------- |
+| Framework  | [Next.js 16](https://nextjs.org/) (App Router)                                  |
+| Language   | [TypeScript 5](https://www.typescriptlang.org/)                                 |
+| Database   | [PostgreSQL](https://www.postgresql.org/) via [Supabase](https://supabase.com/) |
+| ORM        | [Prisma 7](https://www.prisma.io/) + `@prisma/adapter-pg`                       |
+| Charts     | [Recharts 3](https://recharts.org/)                                             |
+| Styling    | [Tailwind CSS 4](https://tailwindcss.com/)                                      |
+| Validation | [Zod 4](https://zod.dev/)                                                       |
 
-## Getting Started
+## Prerequisites
 
-### Prerequisites
+- Node.js 18+
+- npm or yarn
+- A PostgreSQL database (Supabase recommended)
 
-- Node.js 18+ and npm
+## Environment Variables
 
-### Installation
+Create a `.env` file from `.env.example` and set:
+
+```env
+# Runtime connection (pooler)
+DATABASE_URL="postgresql://postgres.<project-ref>:[YOUR-PASSWORD]@aws-1-eu-west-1.pooler.supabase.com:6543/postgres?pgbouncer=true"
+
+# Direct connection (migrations)
+DIRECT_URL="postgresql://postgres.<project-ref>:[YOUR-PASSWORD]@aws-1-eu-west-1.pooler.supabase.com:5432/postgres"
+```
+
+Notes:
+
+- `DATABASE_URL` is used by the app runtime.
+- `DIRECT_URL` is used by Prisma migrations.
+
+## Local Development
 
 ```bash
 # Clone the repository
@@ -47,20 +63,33 @@ cd metrics-app
 # Install dependencies
 npm install
 
-# Set up environment
+# Copy env file and set your credentials
 cp .env.example .env
 
-# Run database migrations
-npx prisma migrate dev
+# Generate Prisma client (also runs automatically on postinstall)
+npx prisma generate
 
-# (Optional) Seed with sample data
+# Apply migrations
+npx prisma migrate deploy
+
+# (Optional) Seed sample data
 npx tsx prisma/seed.ts
 
-# Start the dev server
+# Start development server
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open [http://localhost:3000](http://localhost:3000).
+
+## Build & Run
+
+```bash
+# Production build
+npm run build
+
+# Start production server
+npm start
+```
 
 ## API Reference
 
@@ -83,9 +112,11 @@ Create a new metric.
 {
   "name": "cpu_usage",
   "value": 72.5,
-  "timestamp": "2024-01-15T10:30:00Z" // optional, defaults to now
+  "timestamp": "2024-01-15T10:30:00Z"
 }
 ```
+
+`timestamp` is optional and defaults to the current server time.
 
 ### `DELETE /api/metrics/:id`
 
@@ -93,56 +124,55 @@ Delete a metric by ID.
 
 ### `GET /api/metrics/names`
 
-Get a list of all distinct metric names.
+Get all distinct metric names in ascending order.
 
 ## Project Structure
 
-```
+```text
 app/
 ├── api/
 │   └── metrics/
-│       ├── route.ts            # GET & POST endpoints
-│       ├── [id]/route.ts       # DELETE endpoint
-│       └── names/route.ts      # GET distinct names
+│       ├── route.ts             # GET & POST endpoints
+│       ├── [id]/route.ts        # DELETE endpoint
+│       └── names/route.ts       # GET distinct names
 ├── components/
-│   ├── MetricChart.tsx         # Recharts line chart
-│   ├── MetricFilters.tsx       # Time range & name filters
-│   ├── MetricForm.tsx          # New metric input form
-│   ├── MetricSummary.tsx       # Statistics cards
-│   └── MetricTable.tsx         # Recent metrics table
+│   ├── MetricChart.tsx          # Recharts line chart
+│   ├── MetricFilters.tsx        # Time range & name filters
+│   ├── MetricForm.tsx           # New metric input form
+│   ├── MetricFormField.tsx      # Reusable form field component
+│   ├── MetricSummary.tsx        # Statistics cards
+│   └── MetricTable.tsx          # Recent metrics table
 ├── hooks/
-│   └── useMetrics.ts           # Data fetching & state management
+│   └── useMetrics.ts            # Data fetching & state logic
 ├── lib/
-│   ├── prisma.ts               # Prisma client singleton
-│   ├── types.ts                # Shared TypeScript types
-│   └── validations.ts          # Zod validation schemas
+│   ├── prisma.ts                # Prisma client singleton (pg adapter)
+│   ├── types.ts                 # Shared TypeScript types
+│   └── validations.ts           # Zod schemas
 ├── layout.tsx
-├── page.tsx                    # Main dashboard
+├── page.tsx                     # Main dashboard
 └── globals.css
 prisma/
-├── schema.prisma               # Database schema
-├── seed.ts                     # Sample data seeder
-└── migrations/                 # Database migrations
+├── schema.prisma                # Prisma schema
+├── seed.ts                      # Seed script
+└── migrations/                  # SQL migrations
 ```
+
+## Deployment Notes (Vercel)
+
+- This project is ready for Vercel with PostgreSQL/Supabase.
+- Add both `DATABASE_URL` and `DIRECT_URL` in Vercel project environment variables.
+- `postinstall` runs `prisma generate`, so the generated client does not need to be committed.
+- Run migrations before or during release (for example in CI with `npx prisma migrate deploy`).
 
 ## Architecture Decisions
 
-- **SQLite for development** — Zero-config local database. For production, swap to PostgreSQL by changing the Prisma provider and adapter (e.g., `@prisma/adapter-pg`).
-- **Server-side validation with Zod** — All API inputs are validated before touching the database.
-- **Prisma v7 driver adapters** — Using the new adapter pattern instead of the legacy `url` configuration.
-- **Custom hook pattern** — `useMetrics` encapsulates all data fetching, state management, and CRUD operations in a single reusable hook.
-- **Component decomposition** — Each UI concern (form, chart, filters, summary, table) is a separate component for readability and testability.
+- PostgreSQL + Supabase for persistent production-ready storage
+- Prisma v7 with driver adapters (`@prisma/adapter-pg`) for database access
+- Zod validation at API boundaries for safer input handling
+- Reusable hook (`useMetrics`) to centralize API calls and UI state
+- Component decomposition for maintainability and focused UI concerns
 
 ## Potential Improvements
 
-- **PostgreSQL for production** — Switch database for production deployment (Neon, Supabase, Vercel Postgres)
-- **WebSocket/SSE** — Real-time updates instead of polling
-- **Metric aggregation** — Average, percentile calculations for large datasets
-- **Bulk import** — CSV/JSON file upload for batch metric creation
-- **Authentication** — Protect the dashboard and API with auth
-- **E2E tests** — Playwright or Cypress tests for critical flows
-- **Rate limiting** — Protect the API from abuse
-
-## License
-
-MIT
+- Authentication and per-user/project data isolation
+- E2E and integration tests (Playwright/Cypress)
