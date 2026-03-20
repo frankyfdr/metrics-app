@@ -4,6 +4,8 @@ A full-stack application to post and visualize metrics with interactive charts, 
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-black) ![TypeScript](https://img.shields.io/badge/TypeScript-5-blue) ![Prisma](https://img.shields.io/badge/Prisma-7-2D3748) ![Tailwind](https://img.shields.io/badge/Tailwind-4-38bdf8)
 
+**Live demo:** [metrics-app-delta.vercel.app](https://metrics-app-delta.vercel.app)
+
 ---
 
 ## Features
