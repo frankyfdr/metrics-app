@@ -60,7 +60,7 @@ export function useMetrics({ refreshInterval = 30000 }: UseMetricsOptions = {}):
       const names: string[] = await response.json();
       setMetricNames(names);
     } catch {
-      // Silently fail for names fetch
+      console.error('Failed to fetch metric names');
     }
   }, []);
 
