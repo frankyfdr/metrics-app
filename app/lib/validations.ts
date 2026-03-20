@@ -6,7 +6,7 @@ export const createMetricSchema = z.object({
     .min(1, 'Name is required')
     .max(100, 'Name must be 100 characters or less')
     .regex(/^[a-zA-Z0-9_.\-\s]+$/, 'Name can only contain letters, numbers, spaces, dots, hyphens and underscores'),
-  value: z.number().finite('Value must be a finite number'),
+  value: z.number().finite('Value must be a valid number'),
   timestamp: z.iso.datetime().optional(),
 });
 

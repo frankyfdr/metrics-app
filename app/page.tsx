@@ -89,7 +89,7 @@ export default function Home() {
 
       {/* Footer */}
       <footer className="border-t border-zinc-200 py-6 dark:border-zinc-800">
-        <p className="text-center text-xs text-zinc-400 dark:text-zinc-500">MetricFlow — Built with Next.js, Prisma & Recharts</p>
+        <p className="text-center text-xs text-zinc-400 dark:text-zinc-500">MetricFlow — Built with Next.js, Prisma & Recharts by Frank R.</p>
       </footer>
     </div>
   );

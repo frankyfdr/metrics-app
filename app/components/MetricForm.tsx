@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { MetricFormField } from '@/app/components/MetricFormField';
 
 interface MetricFormProps {
   onSubmit: (data: { name: string; value: number; timestamp?: string }) => Promise<void>;
@@ -47,50 +48,36 @@ export function MetricForm({ onSubmit }: MetricFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div>
-          <label htmlFor="metric-name" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">
-            Metric Name
-          </label>
-          <input
-            id="metric-name"
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. cpu_usage"
-            required
-            maxLength={100}
-            className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 placeholder-zinc-400 shadow-sm transition-colors focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder-zinc-500"
-          />
-        </div>
+        <MetricFormField
+          id="metric-name"
+          label="Metric Name"
+          type="text"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="e.g. cpu_usage"
+          required
+          maxLength={100}
+        />
 
-        <div>
-          <label htmlFor="metric-value" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">
-            Value
-          </label>
-          <input
-            id="metric-value"
-            type="number"
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            placeholder="e.g. 42.5"
-            required
-            step="any"
-            className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 placeholder-zinc-400 shadow-sm transition-colors focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder-zinc-500"
-          />
-        </div>
+        <MetricFormField
+          id="metric-value"
+          label="Value"
+          type="number"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          placeholder="e.g. 42.5"
+          required
+          step="any"
+        />
 
-        <div>
-          <label htmlFor="metric-timestamp" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">
-            Timestamp <span className="text-zinc-400 font-normal">(optional)</span>
-          </label>
-          <input
-            id="metric-timestamp"
-            type="datetime-local"
-            value={timestamp}
-            onChange={(e) => setTimestamp(e.target.value)}
-            className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 placeholder-zinc-400 shadow-sm transition-colors focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder-zinc-500"
-          />
-        </div>
+        <MetricFormField
+          id="metric-timestamp"
+          label="Timestamp"
+          optionalLabel="optional"
+          type="datetime-local"
+          value={timestamp}
+          onChange={(e) => setTimestamp(e.target.value)}
+        />
       </div>
 
       <div className="flex items-center gap-3">
